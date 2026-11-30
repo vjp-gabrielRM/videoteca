@@ -1,4 +1,3 @@
-import { datosArticulos } from "./datos.js";
 import { Articulo } from "./articulo.js";
 import {
   anadir,
@@ -9,13 +8,8 @@ import {
   ordenar,
 } from "./logica.js";
 
-const articulos = [];
-for (const datos of datosArticulos) {
-  articulos.push(new Articulo(datos));
-}
-
-// La gestora conserva la referencia al array y calcula sus estadísticas.
-const gestora = new Gestora(articulos);
+let articulos = [];
+let gestora = null;
 
 const PATRON_TITULO = /^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñü0-9 ]{2,59}$/;
 
@@ -103,6 +97,10 @@ function pintarResumen(encontrados) {
 
 // Busca, ordena y actualiza las distintas partes de la página.
 function actualizar() {
+  if (gestora === null) {
+    return;
+  }
+
   const encontrados = buscarPorTexto(articulos, textoBuscado);
   pintarResumen(encontrados);
   pintar(ordenar(encontrados, criterio));
@@ -140,6 +138,10 @@ actualizar();
 document.querySelector("#formAnadir").addEventListener("submit", (evento) => {
   evento.preventDefault();
 
+  if (gestora === null) {
+    return;
+  }
+
   const nuevoTitulo = document.querySelector("#nuevoTitulo").value.trim();
   const nuevaDuracion = Number(document.querySelector("#nuevaDuracion").value);
   const aviso = document.querySelector("#avisoTitulo");
@@ -174,3 +176,9 @@ document.querySelector("#formAnadir").addEventListener("submit", (evento) => {
   actualizar();
 });
 
+fetch("datos/videoteca.json").then((r) => r.json()).then((datos) => {
+    articulos = datos.map((dato) => new Articulo(dato));
+    gestora = new Gestora(articulos);
+    actualizar();
+   })
+  
