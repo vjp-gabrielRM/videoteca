@@ -43,3 +43,8 @@ body {
     border-radius: 16px;
     padding: .75rem 1rem;
 }
+
+#estadoCarga {
+    color: red;
+    font-weight: bold;
+}

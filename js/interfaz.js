@@ -176,9 +176,33 @@ document.querySelector("#formAnadir").addEventListener("submit", (evento) => {
   actualizar();
 });
 
-fetch("datos/videoteca.json").then((r) => r.json()).then((datos) => {
-    articulos = datos.map((dato) => new Articulo(dato));
+// Carga los datos de la videoteca y comprueba que la respuesta sea correcta.
+async function cargarArticulos() {
+  const respuesta = await fetch("datos/videoteca.json");
+
+  if (!respuesta.ok) {
+    throw new Error("Error " + respuesta.status);
+  }
+
+  return await respuesta.json();
+}
+
+// Inicia la aplicación cuando los datos se hayan cargado.
+async function iniciar() {
+  const estadoCarga = document.querySelector("#estadoCarga");
+  estadoCarga.textContent = "Cargando...";
+
+  try {
+    const lista = await cargarArticulos();
+    articulos = lista.map((dato) => new Articulo(dato));
     gestora = new Gestora(articulos);
+    estadoCarga.textContent = "";
     actualizar();
-   })
-  
+  } catch (error) {
+    console.error(error);
+    estadoCarga.textContent =
+      "No se pudieron cargar los elementos de la videoteca.";
+  }
+}
+
+iniciar();
