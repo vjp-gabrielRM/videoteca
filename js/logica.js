@@ -27,7 +27,7 @@ export function obtenerEstadisticas(lista) {
     return null;
   }
   let totalMinutos = 0;
-  let masLarga = lista[0];
+  let masLarga = lista[0];F
   for (const articulo of lista) {
     totalMinutos += articulo.duracion;
     if (articulo.duracion > masLarga.duracion) {

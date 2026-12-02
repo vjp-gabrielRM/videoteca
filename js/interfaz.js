@@ -104,6 +104,8 @@ function actualizar() {
   const encontrados = buscarPorTexto(articulos, textoBuscado);
   pintarResumen(encontrados);
   pintar(ordenar(encontrados, criterio));
+  document.querySelector("#contador").textContent =
+    `${encontrados.length} elemento${encontrados.length === 1 ? "" : "s"}`;
   pintarEstadisticas();
 }
 
@@ -173,6 +175,7 @@ document.querySelector("#formAnadir").addEventListener("submit", (evento) => {
     })
   );
 
+  document.querySelector("#formAnadir").reset();
   actualizar();
 });
 

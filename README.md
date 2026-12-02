@@ -37,7 +37,9 @@ Se guarda el orden elegido en una cookie y se marcan los elementos recientes.
 
 # Qué se ha hecho en el Sprint 2
 
+Desde Sprint 2, organizamos el catálogo con las clases Articulo y Gestora, cargamos los datos desde un archivo JSON y añadimos avisos de carga y error. Además, las estadísticas, el contador, la búsqueda y el formulario se actualizan automáticamente.
+
 
 ## Uso de IA
 Se utilizó IA  como apoyo para revisar los requisitos del Sprint 0,1,2,
-implementar y comprobar sintasis , revisó e aviso de los cambios que deberiamos de hacer.
+ comprobar sintasis , revisó e aviso de los cambios que deberiamos de hacer y ayudo a hacer el readme 
