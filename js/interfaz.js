@@ -37,7 +37,7 @@ function leerCookie(nombre) {
   return null;
 }
 
-// fabrica un boton con su accion y su id
+// Crea un botón con su acción y el id del artículo.
 function crearBoton(texto, accion, id) {
   const boton = document.createElement("button");
   boton.type = "button";
@@ -79,8 +79,10 @@ function pintar(lista) {
   }
 }
 
+// Copia los datos de un artículo en el formulario para editarlos.
 function prepararEdicion(id) {
   const articulo = articulos.find((elemento) => elemento.id === id);
+
   if (!articulo) {
     return;
   }
@@ -97,13 +99,16 @@ function prepararEdicion(id) {
   document.querySelector("#nuevoTitulo").focus();
 }
 
+// El contenedor escucha los botones de todas las tarjetas.
 document.querySelector("#catalogo").addEventListener("click", (evento) => {
   const boton = evento.target.closest("button[data-accion]");
+
   if (!boton) {
     return;
   }
 
   const id = Number(boton.dataset.id);
+
   if (boton.dataset.accion === "editar") {
     prepararEdicion(id);
     return;
@@ -111,6 +116,9 @@ document.querySelector("#catalogo").addEventListener("click", (evento) => {
 
   if (boton.dataset.accion === "eliminar" && gestora.eliminar(id)) {
     idEditando = null;
+    document.querySelector("#formAnadir").reset();
+    document.querySelector("#formAnadir button[type='submit']").textContent =
+      "Añadir";
     document.querySelector("#mensaje").textContent =
       "Elemento eliminado correctamente.";
     actualizar();
@@ -180,14 +188,24 @@ function elegirOrden(nuevo) {
 
 document.querySelector("#buscador").addEventListener("input", buscar);
 // Selecciona el orden alfabético al pulsar el botón correspondiente.
-document.querySelector("#ordenNombre").addEventListener("click", () => elegirOrden("titulo"));
+document
+  .querySelector("#ordenNombre")
+  .addEventListener("click", () => elegirOrden("titulo"));
 // Selecciona el orden por duración al pulsar el botón correspondiente.
-document.querySelector("#ordenNumero").addEventListener("click", () => elegirOrden("duracion"));
+document
+  .querySelector("#ordenNumero")
+  .addEventListener("click", () => elegirOrden("duracion"));
 // Selecciona el orden por fecha al pulsar el botón correspondiente.
-document.querySelector("#ordenFecha").addEventListener("click", () => elegirOrden("fecha"));
+document
+  .querySelector("#ordenFecha")
+  .addEventListener("click", () => elegirOrden("fecha"));
 
 const ordenGuardado = leerCookie("orden");
-if (ordenGuardado === "titulo" || ordenGuardado === "duracion" || ordenGuardado === "fecha") {
+if (
+  ordenGuardado === "titulo" ||
+  ordenGuardado === "duracion" ||
+  ordenGuardado === "fecha"
+) {
   criterio = ordenGuardado;
 }
 actualizar();
@@ -229,9 +247,7 @@ document.querySelector("#formAnadir").addEventListener("submit", (evento) => {
   };
 
   if (idEditando !== null) {
-    const articulo = articulos.find((elemento) => elemento.id === idEditando);
-    if (articulo) {
-      Object.assign(articulo, datos);
+    if (gestora.editar(idEditando, datos)) {
       document.querySelector("#mensaje").textContent =
         "Elemento actualizado correctamente.";
     }

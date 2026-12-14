@@ -2,7 +2,6 @@
 export function buscarPorTexto(lista, texto) {
   const buscado = texto.toLowerCase();
 
-  // Antes: bucle for...of, if y push.
   return lista.filter((elemento) =>
     elemento.titulo.toLowerCase().includes(buscado)
   );
@@ -10,7 +9,6 @@ export function buscarPorTexto(lista, texto) {
 
 // Asigna un identificador consecutivo y añade el artículo a la lista.
 export function anadir(articulos, elemento) {
-  // Antes: bucle for...of para encontrar el ID mayor.
   const id = articulos.reduce(
     (max, articulo) => Math.max(max, articulo.id),
     0
@@ -72,7 +70,10 @@ export function ordenar(lista, criterio) {
     copia.sort((a, b) => a.duracion - b.duracion);
   } else if (criterio === "fecha") {
     // Compara las fechas de más reciente a más antigua.
-    copia.sort((a, b) => crearFecha(b.fechaLanzamiento) - crearFecha(a.fechaLanzamiento));
+    copia.sort(
+      (a, b) =>
+        crearFecha(b.fechaLanzamiento) - crearFecha(a.fechaLanzamiento)
+    );
   } else {
     // Compara los títulos alfabéticamente según las reglas del español.
     copia.sort((a, b) => a.titulo.localeCompare(b.titulo, "es"));
@@ -87,12 +88,26 @@ export class Gestora {
     this.lista = lista;
   }
 
-    // borra el elemento con ese id
+  // Busca un artículo y sustituye sus datos.
+  editar(id, datos) {
+    const articulo = this.lista.find((elemento) => elemento.id === id);
+
+    if (!articulo) {
+      return false;
+    }
+
+    Object.assign(articulo, datos);
+    return true;
+  }
+
+  // Busca un artículo y lo elimina de la lista.
   eliminar(id) {
     const indice = this.lista.findIndex((elemento) => elemento.id === id);
+
     if (indice === -1) {
       return false;
     }
+
     this.lista.splice(indice, 1);
     return true;
   }
@@ -103,7 +118,7 @@ export class Gestora {
       return null;
     }
 
-        // cuenta las series
+    // Cuenta las series de la colección.
     const series = this.lista.filter(
       (articulo) => articulo.tipo === "Serie"
     ).length;
