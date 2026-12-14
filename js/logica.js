@@ -27,7 +27,8 @@ export function obtenerEstadisticas(lista) {
     return null;
   }
   let totalMinutos = 0;
-  let masLarga = lista[0];F
+  let masLarga = lista[0];
+
   for (const articulo of lista) {
     totalMinutos += articulo.duracion;
     if (articulo.duracion > masLarga.duracion) {
@@ -86,11 +87,26 @@ export class Gestora {
     this.lista = lista;
   }
 
+    // borra el elemento con ese id
+  eliminar(id) {
+    const indice = this.lista.findIndex((elemento) => elemento.id === id);
+    if (indice === -1) {
+      return false;
+    }
+    this.lista.splice(indice, 1);
+    return true;
+  }
+
   // Calcula las estadísticas de la colección usando únicamente métodos de array.
   estadisticas() {
     if (this.lista.length === 0) {
       return null;
     }
+
+        // cuenta las series
+    const series = this.lista.filter(
+      (articulo) => articulo.tipo === "Serie"
+    ).length;
 
     const totalMinutos = this.lista.reduce(
       (suma, articulo) => suma + articulo.duracion,
@@ -105,12 +121,12 @@ export class Gestora {
       this.lista[0]
     );
     const titulos = this.lista.map((articulo) => articulo.titulo);
-
     return {
       totalMinutos,
       mediaMinutos: totalMinutos / this.lista.length,
       masLarga,
       peliculas,
+      series,
       titulos,
     };
   }

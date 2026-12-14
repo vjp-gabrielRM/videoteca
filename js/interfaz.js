@@ -16,6 +16,7 @@ const PATRON_TITULO = /^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñü0-9 ]{
 let textoBuscado = "";
 let criterio = "titulo";
 const dias = 30;
+let idEditando = null;
 
 // Guarda una cookie con una duración expresada en días.
 function guardarCookie(nombre, valor, dias) {
@@ -34,6 +35,16 @@ function leerCookie(nombre) {
     }
   }
   return null;
+}
+
+// fabrica un boton con su accion y su id
+function crearBoton(texto, accion, id) {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.textContent = texto;
+  boton.dataset.accion = accion;
+  boton.dataset.id = id;
+  return boton;
 }
 
 // Dibuja en el catálogo las fichas de los artículos recibidos.
@@ -57,10 +68,54 @@ function pintar(lista) {
       ficha.classList.add("reciente");
     }
 
-    ficha.append(tituloElemento, detalles, fecha);
+    ficha.append(
+      tituloElemento,
+      detalles,
+      fecha,
+      crearBoton("Editar", "editar", articulo.id),
+      crearBoton("Eliminar", "eliminar", articulo.id)
+    );
     catalogo.append(ficha);
   }
 }
+
+function prepararEdicion(id) {
+  const articulo = articulos.find((elemento) => elemento.id === id);
+  if (!articulo) {
+    return;
+  }
+
+  idEditando = id;
+  document.querySelector("#nuevoTitulo").value = articulo.titulo;
+  document.querySelector("#nuevoGenero").value = articulo.genero;
+  document.querySelector("#nuevaFecha").value = articulo.fechaLanzamiento;
+  document.querySelector("#nuevaSinopsis").value = articulo.sinopsis;
+  document.querySelector("#nuevoTipo").value = articulo.tipo;
+  document.querySelector("#nuevaDuracion").value = articulo.duracion;
+  document.querySelector("#formAnadir button[type='submit']").textContent =
+    "Guardar cambios";
+  document.querySelector("#nuevoTitulo").focus();
+}
+
+document.querySelector("#catalogo").addEventListener("click", (evento) => {
+  const boton = evento.target.closest("button[data-accion]");
+  if (!boton) {
+    return;
+  }
+
+  const id = Number(boton.dataset.id);
+  if (boton.dataset.accion === "editar") {
+    prepararEdicion(id);
+    return;
+  }
+
+  if (boton.dataset.accion === "eliminar" && gestora.eliminar(id)) {
+    idEditando = null;
+    document.querySelector("#mensaje").textContent =
+      "Elemento eliminado correctamente.";
+    actualizar();
+  }
+});
 
 // Pinta las estadísticas devueltas por el método de la clase gestora.
 function pintarEstadisticas() {
@@ -80,6 +135,7 @@ function pintarEstadisticas() {
     `Duración media: ${resumen.mediaMinutos.toFixed(1)} min`,
     `Más larga: ${resumen.masLarga.titulo} (${resumen.masLarga.duracion} min)`,
     `Películas: ${resumen.peliculas}`,
+    `Series: ${resumen.series}`,
     `Títulos: ${resumen.titulos.join(", ")}`,
   ];
 
@@ -136,7 +192,7 @@ if (ordenGuardado === "titulo" || ordenGuardado === "duracion" || ordenGuardado 
 }
 actualizar();
 
-// Valida el formulario y añade un nuevo artículo al catálogo.
+// Valida el formulario y añade o modifica un artículo del catálogo.
 document.querySelector("#formAnadir").addEventListener("submit", (evento) => {
   evento.preventDefault();
 
@@ -163,19 +219,32 @@ document.querySelector("#formAnadir").addEventListener("submit", (evento) => {
 
   aviso.textContent = "";
 
-  anadir(
-    articulos,
-    new Articulo({
-      titulo: nuevoTitulo,
-      genero: document.querySelector("#nuevoGenero").value,
-      fechaLanzamiento: document.querySelector("#nuevaFecha").value,
-      sinopsis: document.querySelector("#nuevaSinopsis").value,
-      tipo: document.querySelector("#nuevoTipo").value,
-      duracion: nuevaDuracion,
-    })
-  );
+  const datos = {
+    titulo: nuevoTitulo,
+    genero: document.querySelector("#nuevoGenero").value,
+    fechaLanzamiento: document.querySelector("#nuevaFecha").value,
+    sinopsis: document.querySelector("#nuevaSinopsis").value,
+    tipo: document.querySelector("#nuevoTipo").value,
+    duracion: nuevaDuracion,
+  };
+
+  if (idEditando !== null) {
+    const articulo = articulos.find((elemento) => elemento.id === idEditando);
+    if (articulo) {
+      Object.assign(articulo, datos);
+      document.querySelector("#mensaje").textContent =
+        "Elemento actualizado correctamente.";
+    }
+  } else {
+    anadir(articulos, new Articulo(datos));
+    document.querySelector("#mensaje").textContent =
+      "Elemento añadido correctamente.";
+  }
 
   document.querySelector("#formAnadir").reset();
+  document.querySelector("#formAnadir button[type='submit']").textContent =
+    "Añadir";
+  idEditando = null;
   actualizar();
 });
 
